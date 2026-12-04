@@ -1,0 +1,412 @@
+<title>Sheep Hair Strand Census</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout: lab-report column; the slide figure and its strand inspector sit side by side on wide screens */
+:root {
+  --bg: #fafaf8; --surface: #ffffff; --fg: #1c1f24; --muted: #5b626d; --line: #e2e4e7;
+  --accent: #2a78d6; --accent-ink: #0f4c99; --flag: #a35a00; --flag-bg: #fdf1e2;
+  --stain: #c2416b;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --surface: #1b1e23; --fg: #e8e9eb; --muted: #a2a9b4; --line: #2c3038;
+    --accent: #3987e5; --accent-ink: #8cbcf5; --flag: #f0a54a; --flag-bg: #3a2a14; --stain: #e3739a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --surface: #1b1e23; --fg: #e8e9eb; --muted: #a2a9b4; --line: #2c3038;
+  --accent: #3987e5; --accent-ink: #8cbcf5; --flag: #f0a54a; --flag-bg: #3a2a14; --stain: #e3739a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; display: grid; gap: 40px; }
+h1 { font: 600 clamp(28px, 4vw, 40px)/1.15 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 20px/1.3 var(--font-display); margin: 0 0 12px; text-wrap: balance; }
+.eyebrow { font: 500 12px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 68ch; color: var(--muted); margin: 10px 0 0; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 13px/1.4 var(--font-mono); color: var(--muted); margin-top: 8px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.stat .k { font-size: 13px; color: var(--muted); }
+.stat .v { font: 500 26px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.stat .d { font-size: 12.5px; color: var(--muted); }
+
+.figure { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .figure { grid-template-columns: minmax(0, 1fr); } }
+.slide { position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #f6f6f2; }
+.slide img { display: block; width: 100%; height: auto; }
+.slide svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trace { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+.trace.dim { opacity: 0.18; }
+.trace.on { opacity: 1; stroke: var(--accent-ink); stroke-width: 12; }
+.hit { fill: none; stroke: transparent; stroke-width: 34; cursor: pointer; pointer-events: stroke; }
+.tag { font: 600 34px var(--font-mono); fill: #ffffff; paint-order: stroke; stroke: var(--accent-ink); stroke-width: 9px; pointer-events: none; }
+.scalebar line { stroke: #1c1f24; stroke-width: 8; }
+.scalebar text { font: 500 34px var(--font-mono); fill: #1c1f24; }
+.slide-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.slide-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+.inspector { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 16px; display: grid; gap: 12px; }
+.inspector img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #f6f6f2; display: block; }
+.inspector .cap { font-size: 12px; color: var(--muted); }
+.inspector dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+.inspector dt { color: var(--muted); }
+.inspector dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.inspector .title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.inspector .title b { font: 600 22px var(--font-display); }
+.note { font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 11.5px/1 var(--font-mono); letter-spacing: 0.02em; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip.flag { color: var(--flag); background: var(--flag-bg); border-color: transparent; }
+.chip.med { color: var(--stain); border-color: currentColor; }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
+.chart { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 16px 16px 8px; min-width: 0; position: relative; }
+.chart p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .bar { fill: var(--accent); }
+.chart .bar.hl { fill: var(--accent-ink); }
+.chart .axis text { font: 12px var(--font-mono); fill: var(--muted); }
+.chart .axis line, .chart .grid line { stroke: var(--line); }
+.chart .lab { font: 12px var(--font-body); fill: var(--muted); }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px/1.35 var(--font-mono); padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13.5px; }
+th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { font: 500 12px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--surface); cursor: pointer; user-select: none; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+th[aria-sort="ascending"] button::after { content: " ↑"; }
+th[aria-sort="descending"] button::after { content: " ↓"; }
+td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+td.l { font-family: var(--font-body); color: var(--muted); white-space: normal; min-width: 220px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tbody tr.on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lb { color: var(--flag); }
+
+.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 28px; }
+.method section { min-width: 0; }
+.method ul, .method ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+.method li { color: var(--fg); }
+.method li span { color: var(--muted); }
+.files { font: 13px/1.6 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .trace { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">OpenFlexure microscope · 40× · 9 Oct 2026</div>
+    <h1>Sheep hair strand census</h1>
+    <p class="lede">Every stained hair strand on the slide, scanned at full resolution, stitched, traced and measured. Select a strand on the slide or in the table to see its numbers and a full-resolution crop.</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <section>
+    <h2>The slide</h2>
+    <div class="figure">
+      <div>
+        <div class="slide" id="slide">
+          <img id="ov" src="overview.jpg" alt="Stitched brightfield image of the slide: pink-stained sheep hair strands, scattered at the top and tangled in the lower centre">
+          <svg id="ovsvg" aria-label="Traced strands"></svg>
+        </div>
+        <div class="slide-tools">
+          <label><input type="checkbox" id="showTraces" checked> Show traces</label>
+          <label><input type="checkbox" id="showIds"> Show strand numbers</label>
+          <span>Blue lines are the traced centrelines. Tap one to inspect it.</span>
+        </div>
+      </div>
+      <aside class="inspector" id="insp" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section>
+    <h2>Diameter and length</h2>
+    <div class="charts">
+      <div class="chart" id="cw"><p>Strand diameter, median of each strand's cross-sections (µm). One bar per 2 µm.</p></div>
+      <div class="chart" id="cl"><p>Strand length along the centreline (µm). One bar per 100 µm. Lengths with a hidden end count at their visible length.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>All strands</h2>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr>
+          <th data-k="id" aria-sort="ascending"><button type="button">#</button></th>
+          <th data-k="length_um"><button type="button">Length µm</button></th>
+          <th data-k="w_med"><button type="button">Diameter µm</button></th>
+          <th data-k="w_iqr"><button type="button">IQR µm</button></th>
+          <th data-k="n_w"><button type="button">Sections</button></th>
+          <th class="l" data-k="flags"><button type="button">Notes</button></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="method">
+    <section>
+      <h2>How it was measured</h2>
+      <ol>
+        <li>Surveyed the slide in 315 low-resolution fields to find the hair, then captured 209 full-resolution fields (3280 × 2464) with 23 % overlap. <span>Fields containing hair were focused by a z-sweep that scores sharpness on stained pixels only, so coverslip dust could not capture the focus.</span></li>
+        <li>Stitched by matching fine texture in each overlap, weighting each match by how well it constrains each direction, then solving all field positions together. <span>Median residual 1.4 px. An illumination flat-field removes the lamp pattern.</span></li>
+        <li>Detected fibre centrelines with a multi-scale ridge filter on the stain signal. Then I reviewed the whole slide at full resolution and placed each strand's path, including every crossing in the tangle. <span>Software routes the exact centreline between those points. A coverage check confirms that 98 % of the stained area belongs to a traced strand.</span></li>
+        <li>Diameter: perpendicular cross-sections every 15 µm along the strand, kept only where clear background shows on both sides. Each is fitted with a blurred cylinder model. <span>A plain half-maximum width reads about 14 % low on round fibres; the cylinder fit was checked on synthetic fibres from 8 to 60 µm and recovers them exactly.</span></li>
+        <li>Length: along the smoothed centreline, tip to tip. <span>On synthetic strands this is within 0.7 %.</span></li>
+      </ol>
+    </section>
+    <section>
+      <h2>Limits</h2>
+      <ul>
+        <li><b>Scale is nominal.</b> <span>0.0896 µm per pixel comes from the 40× objective and camera optics, not from a stage micrometer. Every number scales with it. Imaging a micrometer slide would pin it down.</span></li>
+        <li><b>The tangle is a reading.</b> <span>Where several strands cross in the lower centre, which segment joins which is my judgement from the full-resolution images. Strands marked "path through tangle" carry that uncertainty.</span></li>
+        <li><b>Hidden ends.</b> <span><span id="nlb"></span> strands run under thick fibres at one end, so their lengths are lower bounds (shown with ≥).</span></li>
+        <li><b>One focal plane per field.</b> <span>Strands lying at different depths in the tangle are partly soft. Diameter fits reject cross-sections that don't match the model.</span></li>
+        <li><b>Medullated fibres.</b> <span>The dark core breaks the cylinder model, so the widest fibres use a corrected half-maximum and are marked approximate.</span></li>
+      </ul>
+    </section>
+  </section>
+
+  <section>
+    <h2>Files</h2>
+    <div class="files">
+      out/hair2_strands.csv — per-strand table<br>
+      out/hair2_strands.json — paths, every diameter sample and its position<br>
+      out/hair_strands_v2.json — the reviewed strand paths (editable; rerun build_strands.py)<br>
+      out/hair.tif — stitched mosaic, 30644 × 35849 px, pyramidal TIFF<br>
+      out/hscan/ — the 209 raw fields with stage positions
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const S = D.strands;
+  const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+
+  const tangle = new Set(['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','T13','T14','T15','T16','T17','T18','T19','T20','T21','T22','T23']);
+  S.forEach(s => {
+    s.approx = s.n_w > 0 && s.n_w < 3 || /approx/.test(s.method || '');
+    s.fragment = s.length_um < 100;
+    s.tangle = tangle.has(s.name);
+    s.w_iqr = s.w_q75 != null ? s.w_q75 - s.w_q25 : null;
+  });
+
+  // header + stats
+  const widths = S.filter(s => s.w_med != null).map(s => s.w_med);
+  const fine = widths.filter(w => w < 40);
+  const coarse = S.filter(s => s.w_med != null && s.w_med >= 40);
+  const totalL = S.reduce((t, s) => t + s.length_um, 0);
+  const nlb = S.filter(s => s.length_lb).length;
+  document.getElementById('nlb').textContent = nlb;
+  const mm = (D.mosaic_px[0] * D.um_per_px / 1000).toFixed(2) + ' × ' + (D.mosaic_px[1] * D.um_per_px / 1000).toFixed(2) + ' mm';
+  document.getElementById('meta').innerHTML =
+    `<span>${D.mosaic_px[0].toLocaleString()} × ${D.mosaic_px[1].toLocaleString()} px mosaic</span><span>${mm} scanned</span><span>${D.um_per_px} µm / px (nominal)</span><span>209 fields</span>`;
+  const stat = (k, v, d) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  document.getElementById('stats').innerHTML =
+    stat('Strands', S.length, `${S.filter(s => s.fragment).length} are fragments under 100 µm`) +
+    stat('Median diameter', `${fmt(median(widths), 1)} <small>µm</small>`, `${fmt(Math.min(...widths), 1)}–${fmt(Math.max(...widths), 1)} µm across strands`) +
+    stat('Fine fibres', `${fmt(mean(fine), 1)} <small>± ${fmt(sd(fine), 1)} µm</small>`, `${fine.length} strands under 40 µm, CV ${fmt(100 * sd(fine) / mean(fine))} %`) +
+    stat('Coarse fibres', coarse.length, `${fmt(Math.min(...coarse.map(s => s.w_med)))}–${fmt(Math.max(...coarse.map(s => s.w_med)))} µm; ${coarse.filter(s => s.medullated).length} visibly medullated`) +
+    stat('Traced length', `${fmt(totalL / 1000, 1)} <small>mm</small>`, `median strand ${fmt(median(S.map(s => s.length_um)))} µm, longest ${fmt(Math.max(...S.map(s => s.length_um)) / 1000, 2)} mm`);
+
+  // overview SVG
+  const svg = document.getElementById('ovsvg');
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.setAttribute('viewBox', `0 0 ${D.overview.w} ${D.overview.h}`);
+  const gT = document.createElementNS(NS, 'g'), gH = document.createElementNS(NS, 'g'), gL = document.createElementNS(NS, 'g');
+  svg.append(gT, gH, gL);
+  const els = {};
+  S.forEach(s => {
+    const d = 'M' + s.path.map(p => p.join(',')).join('L');
+    const t = document.createElementNS(NS, 'path'); t.setAttribute('d', d); t.setAttribute('class', 'trace');
+    const h = document.createElementNS(NS, 'path'); h.setAttribute('d', d); h.setAttribute('class', 'hit');
+    h.addEventListener('click', () => select(s.id, true));
+    h.addEventListener('mouseenter', () => hover(s.id));
+    h.addEventListener('mouseleave', () => hover(null));
+    const mid = s.path[Math.floor(s.path.length / 2)];
+    const tx = document.createElementNS(NS, 'text'); tx.setAttribute('class', 'tag'); tx.setAttribute('x', mid[0] + 14); tx.setAttribute('y', mid[1] - 14); tx.textContent = s.id;
+    gT.append(t); gH.append(h); gL.append(tx);
+    els[s.id] = { t, tx };
+  });
+  gL.style.display = 'none';
+  // scale bar: 500 um
+  const px500 = 500 / D.overview.um_per_px;
+  const sb = document.createElementNS(NS, 'g'); sb.setAttribute('class', 'scalebar');
+  const y = D.overview.h - 60, x0 = 60;
+  sb.innerHTML = `<line x1="${x0}" y1="${y}" x2="${x0 + px500}" y2="${y}"/><text x="${x0}" y="${y - 20}">500 µm</text>`;
+  svg.append(sb);
+  document.getElementById('showTraces').addEventListener('change', e => { gT.style.display = e.target.checked ? '' : 'none'; });
+  document.getElementById('showIds').addEventListener('change', e => { gL.style.display = e.target.checked ? '' : 'none'; });
+
+  // inspector
+  const insp = document.getElementById('insp');
+  let selected = null;
+  function chips(s) {
+    const c = [];
+    if (s.medullated) c.push('<span class="chip med">medullated</span>');
+    if (s.w_med >= 40) c.push('<span class="chip">coarse</span>');
+    if (s.tangle) c.push('<span class="chip flag">path through tangle</span>');
+    if (s.length_lb) c.push('<span class="chip flag">end hidden: length ≥</span>');
+    if (s.approx) c.push('<span class="chip flag">diameter approximate</span>');
+    if (s.fragment) c.push('<span class="chip">fragment</span>');
+    return c.join('');
+  }
+  function renderInsp(s) {
+    if (!s) {
+      insp.innerHTML = `<div class="title"><b>Pick a strand</b></div><p class="note">Tap a blue trace on the slide or a row in the table. You'll get its length, diameter, how many cross-sections were measured, and a full-resolution crop of the strand.</p>`;
+      return;
+    }
+    insp.innerHTML = `
+      <div class="title"><b>Strand ${s.id}</b><span class="eyebrow">ref ${s.name}</span></div>
+      <img src="${s.crop}" alt="Full-resolution crop of strand ${s.id}">
+      <div class="cap">Full resolution, ${s.crop_um} µm square, centred on the middle of the strand.</div>
+      <dl>
+        <dt>Length</dt><dd>${s.length_lb ? '≥ ' : ''}${fmt(s.length_um)} µm</dd>
+        <dt>Diameter</dt><dd>${s.w_med == null ? 'not measurable' : fmt(s.w_med, 1) + ' µm'}</dd>
+        <dt>Middle half</dt><dd>${s.w_q25 == null ? '–' : fmt(s.w_q25, 1) + '–' + fmt(s.w_q75, 1) + ' µm'}</dd>
+        <dt>Cross-sections</dt><dd>${s.n_w}</dd>
+        <dt>Ends</dt><dd>${s.ends.map(e => e === 'hidden' ? 'hidden' : 'visible').join(' · ')}</dd>
+      </dl>
+      <div class="chips">${chips(s)}</div>
+      ${s.note ? `<p class="note">${s.note.charAt(0).toUpperCase() + s.note.slice(1)}.</p>` : ''}`;
+  }
+  function paint(active) {
+    S.forEach(s => {
+      const e = els[s.id].t;
+      e.classList.toggle('on', s.id === active);
+      e.classList.toggle('dim', active != null && s.id !== active);
+    });
+    document.querySelectorAll('#tbl tbody tr').forEach(tr => tr.classList.toggle('on', +tr.dataset.id === active));
+    highlightBars(active);
+  }
+  function hover(id) { paint(id ?? selected); }
+  function select(id, fromSlide) {
+    selected = selected === id ? null : id;
+    paint(selected);
+    renderInsp(S.find(s => s.id === selected));
+    if (fromSlide && selected != null) {
+      const tr = document.querySelector(`#tbl tbody tr[data-id="${selected}"]`);
+      if (tr && window.innerWidth > 900) tr.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  renderInsp(null);
+
+  // table
+  const tbody = document.querySelector('#tbl tbody');
+  let sortK = 'id', sortDir = 1;
+  function notes(s) {
+    const n = [];
+    if (s.medullated) n.push('medullated');
+    if (s.w_med >= 40 && !s.medullated) n.push('coarse');
+    if (s.tangle) n.push('path through tangle');
+    if (s.approx) n.push('diameter approx.');
+    if (s.w_med == null) n.push('no clean cross-section');
+    if (s.fragment) n.push('fragment');
+    return n.join(' · ');
+  }
+  function renderTable() {
+    const rows = [...S].sort((a, b) => {
+      const va = sortK === 'flags' ? notes(a) : a[sortK], vb = sortK === 'flags' ? notes(b) : b[sortK];
+      if (va == null) return 1; if (vb == null) return -1;
+      return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
+    });
+    tbody.innerHTML = rows.map(s => `<tr data-id="${s.id}" tabindex="0">
+      <td>${s.id}</td>
+      <td>${s.length_lb ? '<span class="lb">≥</span> ' : ''}${fmt(s.length_um)}</td>
+      <td>${s.w_med == null ? '–' : fmt(s.w_med, 1)}</td>
+      <td>${s.w_q25 == null ? '–' : fmt(s.w_q25, 1) + '–' + fmt(s.w_q75, 1)}</td>
+      <td>${s.n_w}</td>
+      <td class="l">${notes(s)}</td></tr>`).join('');
+    tbody.querySelectorAll('tr').forEach(tr => {
+      const id = +tr.dataset.id;
+      tr.addEventListener('click', () => { select(id); document.getElementById('slide').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id); } });
+      tr.addEventListener('mouseenter', () => hover(id));
+      tr.addEventListener('mouseleave', () => hover(null));
+    });
+    paint(selected);
+  }
+  document.querySelectorAll('#tbl th').forEach(th => th.querySelector('button').addEventListener('click', () => {
+    const k = th.dataset.k;
+    sortDir = sortK === k ? -sortDir : 1; sortK = k;
+    document.querySelectorAll('#tbl th').forEach(h => h.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+    renderTable();
+  }));
+  renderTable();
+
+  // histograms
+  const barsBy = { cw: [], cl: [] };
+  function histogram(elId, values, ids, binW, maxV, unit, lbFlags) {
+    const box = document.getElementById(elId);
+    const W = 520, H = 230, ml = 34, mr = 10, mt = 12, mb = 34;
+    const nb = Math.ceil(maxV / binW);
+    const bins = Array.from({ length: nb }, () => []);
+    values.forEach((v, i) => { const b = Math.min(nb - 1, Math.floor(v / binW)); bins[b].push(ids[i]); });
+    const maxC = Math.max(...bins.map(b => b.length));
+    const yMax = Math.ceil(maxC / 2) * 2;
+    const x = v => ml + (v / (nb * binW)) * (W - ml - mr);
+    const yS = c => H - mb - (c / yMax) * (H - mt - mb);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${box.querySelector('p').textContent}">`;
+    for (let c = 0; c <= yMax; c += Math.max(1, yMax / 4)) g += `<g class="grid"><line x1="${ml}" x2="${W - mr}" y1="${yS(c)}" y2="${yS(c)}"/></g><g class="axis"><text x="${ml - 8}" y="${yS(c) + 4}" text-anchor="end">${c}</text></g>`;
+    bins.forEach((b, i) => {
+      if (!b.length) return;
+      const x0 = x(i * binW) + 1, x1 = x((i + 1) * binW) - 1, y0 = yS(b.length), r = Math.min(4, (x1 - x0) / 2);
+      const h = H - mb - y0;
+      g += `<path class="bar" data-bin="${i}" d="M${x0},${H - mb} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x1 - r} Q${x1},${y0} ${x1},${y0 + r} V${H - mb} Z"/>`;
+      g += `<rect data-bin="${i}" x="${x0 - 1}" y="${mt}" width="${x1 - x0 + 2}" height="${H - mt - mb}" fill="transparent"/>`;
+    });
+    const step = nb * binW / 6, tick = Math.ceil(step / binW) * binW;
+    g += `<g class="axis"><line x1="${ml}" x2="${W - mr}" y1="${H - mb}" y2="${H - mb}"/>`;
+    for (let v = 0; v <= nb * binW; v += tick) g += `<text x="${x(v)}" y="${H - mb + 18}" text-anchor="middle">${v.toLocaleString('en-US')}</text>`;
+    g += `</g><text class="lab" x="${W - mr}" y="${H - 2}" text-anchor="end">${unit}</text><text class="lab" x="${ml - 30}" y="${mt - 2}">strands</text></svg>`;
+    box.insertAdjacentHTML('beforeend', g);
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.append(tip);
+    box.querySelectorAll('rect[data-bin]').forEach(r => {
+      const i = +r.dataset.bin, b = bins[i];
+      r.addEventListener('mouseenter', () => {
+        const bb = r.getBoundingClientRect(), cb = box.getBoundingClientRect();
+        tip.innerHTML = `${(i * binW).toLocaleString('en-US')}–${((i + 1) * binW).toLocaleString('en-US')} ${unit}: ${b.length} strand${b.length > 1 ? 's' : ''}<br>#${b.join(', #')}`;
+        tip.style.left = (bb.left - cb.left + bb.width / 2) + 'px'; tip.style.top = (bb.top - cb.top + 30) + 'px'; tip.hidden = false;
+        paintMany(b);
+      });
+      r.addEventListener('mouseleave', () => { tip.hidden = true; paint(selected); });
+      r.addEventListener('click', () => { if (b.length === 1) select(b[0]); });
+    });
+    barsBy[elId] = bins;
+  }
+  function paintMany(ids) {
+    const set = new Set(ids);
+    S.forEach(s => { const e = els[s.id].t; e.classList.toggle('on', set.has(s.id)); e.classList.toggle('dim', !set.has(s.id)); });
+  }
+  function highlightBars(id) {
+    ['cw', 'cl'].forEach(k => {
+      document.querySelectorAll(`#${k} .bar`).forEach(p => p.classList.toggle('hl', id != null && barsBy[k][+p.dataset.bin].includes(id)));
+    });
+  }
+  const wS = S.filter(s => s.w_med != null);
+  histogram('cw', wS.map(s => s.w_med), wS.map(s => s.id), 2, Math.ceil(Math.max(...wS.map(s => s.w_med)) / 2) * 2 + 2, 'µm');
+  histogram('cl', S.map(s => s.length_um), S.map(s => s.id), 100, Math.ceil(Math.max(...S.map(s => s.length_um)) / 100) * 100 + 100, 'µm');
+})();
+</script>

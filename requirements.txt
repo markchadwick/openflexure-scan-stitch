@@ -1,0 +1,7 @@
+numpy>=2.0
+scipy>=1.13
+opencv-python-headless>=4.9
+scikit-image>=0.24
+skan>=0.12
+pyvips>=2.2   # needs libvips installed (apt install libvips42 / brew install vips)
+requests>=2.31

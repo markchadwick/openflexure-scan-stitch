@@ -1,0 +1,139 @@
+__HEAD__
+<style>
+.lede b { color: var(--fg); font-weight: 500; }
+.tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 18px; }
+.tally div { background: var(--panel); padding: 14px 16px; display: grid; gap: 2px; }
+.tally .v { font: 500 24px/1.15 var(--font-mono); font-variant-numeric: tabular-nums; }
+.tally .k { font-size: 13px; color: var(--muted); }
+.page-head h1 { font-size: clamp(38px, 6.5vw, 72px); line-height: 1.0; }
+.chapters { display: grid; gap: 28px; }
+.chapter { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.chapter:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.chapter:nth-child(even) .pic { order: 2; }
+@media (max-width: 820px) { .chapter, .chapter:nth-child(even) { grid-template-columns: minmax(0, 1fr); } .chapter:nth-child(even) .pic { order: 0; } }
+.pic { display: block; background: var(--slide); aspect-ratio: 3 / 2; overflow: hidden; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+.chapter:hover .pic img { transform: scale(1.03); }
+.pic:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+.body { padding: 24px 26px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.step { font: 500 12px var(--font-mono); color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.body h3 { font: 600 24px/1.2 var(--font-display); text-wrap: balance; }
+.body p { color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 13px var(--font-mono); color: var(--fg); }
+.stats span + span::before { content: "· "; color: var(--accent); }
+.go { justify-self: start; margin-top: 4px; font: 600 14.5px var(--font-body); color: var(--bg); background: var(--accent); text-decoration: none; padding: 9px 16px; border-radius: 999px; }
+.go:hover { background: var(--accent-hover); }
+.go:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+.learned { font-size: 14px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); }
+.learned b { color: var(--fg); font-weight: 500; }
+dl.kit { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; font-size: 15px; }
+dl.kit dt { color: var(--muted); }
+dl.kit dd { margin: 0; }
+.code { font: 13.5px/1.75 var(--font-mono); color: var(--muted); display: grid; gap: 2px; }
+.code b { color: var(--fg); font-weight: 500; }
+</style>
+__NAV__
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">OpenFlexure microscope · 9–10 October 2026</div>
+    <h1>Our microscope journey</h1>
+    <p class="lede">An open-source, 3D-printed microscope, driven over its web interface by an AI assistant. Over two days it went from a single snapshot to <b>whole-slide scans you can zoom into</b>, a <b>strand-by-strand measurement report</b>, a <b>3D view of a feather</b>, and the <b>identification of an unlabelled specimen</b>. Four slides, in the order we did them; the bar at the top takes you between them from any page.</p>
+    <div class="tally">
+      <div><span class="v">4</span><span class="k">slides scanned</span></div>
+      <div><span class="v">1,353</span><span class="k">full-resolution images</span></div>
+      <div><span class="v">~800</span><span class="k">preview frames to find specimens</span></div>
+      <div><span class="v">0.09 µm</span><span class="k">per pixel at 40×</span></div>
+      <div><span class="v">1.5 GP</span><span class="k">largest stitched image</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Four slides</h2>
+    <div class="chapters">
+      <article class="chapter">
+        <a class="pic" href="ant.html"><img src="thumb_ant.jpg" alt="A cleared ant seen from below, legs spread"></a>
+        <div class="body">
+          <span class="step">Experiment 1 · learning to stitch</span>
+          <h3>An ant, 2.4 mm across</h3>
+          <p>A cleared ant photographed in 176 overlapping fields and stitched into one 660-megapixel image. Zoom from the whole insect down to single cells of its cuticle.</p>
+          <div class="stats"><span>176 fields</span><span>27 min scan</span><span>24,896 × 26,424 px shown</span></div>
+          <a class="go" href="ant.html">Zoom into the ant →</a>
+          <p class="learned"><b>Lesson:</b> the microscope stores its calibration in (row, column) order. Reading it as (x, y) scrambled the first mosaic; the stage's scale was also about 10 % off, so later stitches measure it from the images instead.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <a class="pic" href="hair.html"><img src="thumb_hair.jpg" alt="Pink-stained sheep hairs scattered and crossing on a slide"></a>
+        <div class="body">
+          <span class="step">Experiment 2 · measuring</span>
+          <h3>Every sheep hair, counted and measured</h3>
+          <p>A slide of stained sheep hair snippets. Each strand was traced through a dense tangle and measured: length along its centreline, and diameter from cross-sections every 15 µm.</p>
+          <div class="stats"><span>46 strands</span><span>median 18.9 µm diameter</span><span>2 medullated fibres</span></div>
+          <a class="go" href="hair.html">See the strand report →</a>
+          <p class="learned"><b>Lesson:</b> a fibre is a cylinder, so a simple edge-to-edge width reads about 14 % thin. Fitting a cylinder model fixed it, checked on synthetic fibres before trusting it on real ones.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <a class="pic" href="feather.html"><img src="thumb_feather.jpg" alt="Peacock barbules coloured by depth, yellow on top through teal to purple"></a>
+        <div class="body">
+          <span class="step">Experiment 3 · seeing in depth</span>
+          <h3>Peacock barbules in 3D</h3>
+          <p>A peacock feather is many layers deep. Capturing every field at up to 16 focus depths and merging them gave an image that is sharp throughout, plus a height map you can turn in 3D.</p>
+          <div class="stats"><span>221 focus slices</span><span>516,000 depth points</span><span>1.0 × 0.7 mm</span></div>
+          <a class="go" href="feather.html">Turn the feather in 3D →</a>
+          <p class="learned"><b>Lesson:</b> the peacock's colours come from nanostructure seen in reflected light; lit from behind, the barbules look pale. Structure, not colour, is what this microscope sees.</p>
+        </div>
+      </article>
+      <article class="chapter">
+        <a class="pic" href="leg.html"><img src="thumb_leg.jpg" alt="A bristly insect leg bent at the knee, ending in a clawed foot"></a>
+        <div class="body">
+          <span class="step">Experiment 4 · what is it?</span>
+          <h3>A mystery leg, identified</h3>
+          <p>An unlabelled specimen. Focus-stacking every field kept all its bristles sharp; the foot, knee and claws then told us it is an insect leg, most likely from a fly.</p>
+          <div class="stats"><span>747 images</span><span>108 fields</span><span>1 h 48 min scan</span></div>
+          <a class="go" href="leg.html">Zoom into the leg →</a>
+          <p class="learned"><b>Lesson:</b> the deciding clues were counts and shapes: five foot segments and no kneecap ruled out a spider; the hairy foot pads point to a fly.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>The instrument</h2>
+      <dl class="kit">
+        <dt>Microscope</dt><dd>OpenFlexure Microscope, 3D-printed, motorised</dd>
+        <dt>Objective</dt><dd>40×, transmitted brightfield</dd>
+        <dt>Camera</dt><dd>Raspberry Pi camera, 3280 × 2464 px</dd>
+        <dt>Stage</dt><dd>Sangaboard v0.5 stepper controller, x, y and focus</dd>
+        <dt>Software</dt><dd>OpenFlexure server 2.11, controlled through its LabThings web API</dd>
+        <dt>Pixel size</dt><dd>0.0896 µm at full resolution (nominal, from the optics)</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>What we learned along the way</h2>
+      <ol class="plain">
+        <li>Read the calibration's axis order before trusting it. <span>(row, column) is not (x, y).</span></li>
+        <li>Measure the stage from the images. <span>Its stored scale was 10 % off and it has direction-dependent slack.</span></li>
+        <li>Align fields on fine texture, not whole-frame correlation. <span>Sparse specimens gave seams off by 250 px until we did.</span></li>
+        <li>Correct the lamp pattern first. <span>Dividing by the empty fields removes stripes and steadies alignment.</span></li>
+        <li>Focus on the specimen, not the dust. <span>The built-in autofocus locked onto coverslip dust; scoring only stained pixels fixed it.</span></li>
+        <li>Validate measurements on synthetic data. <span>That is how the 14 % width bias showed up.</span></li>
+        <li>Thick specimens need many focus depths. <span>Merging them turns soft bristles sharp and yields a 3D height map for free.</span></li>
+      </ol>
+    </section>
+  </div>
+
+  <section>
+    <h2>The code</h2>
+    <div class="code">
+      <div><b>ofm.py</b> microscope client: stage, focus, camera, captures</div>
+      <div><b>survey.py</b> fast preview grids to find a specimen</div>
+      <div><b>scan.py / zstack_scan.py</b> full-resolution tiled scans, single focus or focus stacks</div>
+      <div><b>focus_stack.py</b> merge each stack into an all-in-focus image and height map</div>
+      <div><b>stitch.py</b> flat-field, texture alignment, global solve, blending</div>
+      <div><b>trace_fibres.py / build_strands.py / cylfit.py</b> strand tracing and measurement</div>
+    </div>
+  </section>
+</main>
+__PAGER__
+__TAIL__

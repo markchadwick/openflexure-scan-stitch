@@ -1,0 +1,181 @@
+__HEAD__
+<style>
+.viewer { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #13262a 0%, #070c0d 70%); }
+#gl { display: block; width: 100%; height: min(70vh, 660px); min-height: 360px; touch-action: none; cursor: grab; }
+#gl:active { cursor: grabbing; }
+.overlay { position: absolute; left: 14px; bottom: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: rgba(12,17,19,.85); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; color: var(--muted); }
+.controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.controls input { accent-color: var(--accent); }
+.controls input[type=range] { width: 110px; }
+.legend { background: rgba(12,17,19,.85); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: 12px var(--font-mono); color: var(--muted); display: grid; gap: 6px; min-width: 220px; }
+.ramp { height: 10px; border-radius: 3px; background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
+.ramp-l { display: flex; justify-content: space-between; gap: 12px; }
+.status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 14px var(--font-mono); pointer-events: none; }
+.hint3d { position: absolute; top: 12px; right: 14px; font: 12px var(--font-mono); color: var(--muted); pointer-events: none; }
+.compare { position: relative; aspect-ratio: 1400 / 900; max-width: 100%; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.compare .top { clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0); }
+.compare .bar { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; background: var(--accent); transform: translateX(-1px); pointer-events: none; }
+.compare .tag { position: absolute; top: 10px; font: 500 12px var(--font-mono); background: rgba(12,17,19,.8); color: var(--fg); padding: 4px 8px; border-radius: 6px; pointer-events: none; }
+.compare .tag.l { left: 10px; } .compare .tag.r { right: 10px; }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.depthmap img { display: block; width: 100%; height: auto; }
+</style>
+__NAV__
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Experiment 3 of 4 · seeing in depth · 40× · focus-stacked</div>
+    <h1>Peacock barbules in 3D</h1>
+    <p class="lede">A 1 × 0.7 mm patch of peacock feather, captured at 221 focus depths across 16 fields. Each point below is a place where the image was sharp, lifted to the depth where it came into focus. Drag to turn it, scroll or pinch to zoom.</p>
+  </header>
+
+  <div class="viewer">
+    <canvas id="gl" aria-label="Interactive 3D point cloud of the feather: filaments coloured by depth"></canvas>
+    <div class="status" id="status">Loading 3D points…</div>
+    <div class="hint3d">drag · scroll · right-drag to pan</div>
+    <div class="overlay">
+      <div class="controls">
+        <label>Depth ×<input type="range" id="exag" min="0.5" max="6" step="0.1" value="2"><span id="exagv" class="num">2.0</span></label>
+        <label><input type="checkbox" id="colourDepth" checked> Colour by depth</label>
+        <label><input type="checkbox" id="spin"> Rotate</label>
+        <button type="button" class="btn" id="reset">Reset view</button>
+      </div>
+      <div class="legend" id="legend">
+        <div>Depth below the top layer</div>
+        <div class="ramp"></div>
+        <div class="ramp-l"><span>top</span><span id="lgmid"></span><span id="lgbot"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="facts" id="facts"></div>
+
+  <section>
+    <h2>What stacking buys</h2>
+    <p class="sub">The same 250 × 160 µm area. Left: every depth merged, each pixel taken from the slice where it was sharpest. Right: a single focus depth, the one nearest the middle of the feather. Drag across the image to move the divide.</p>
+    <div class="compare frame" id="cmp">
+      <img src="feather_single.jpg" alt="One focus depth: most barbules blurred">
+      <img class="top" src="feather_stacked.jpg" alt="All depths merged: barbules and their nodes sharp throughout">
+      <div class="bar"></div>
+      <span class="tag l">all depths merged</span><span class="tag r">one focus depth</span>
+      <input type="range" min="0" max="100" value="50" id="cut" aria-label="Comparison divider position">
+    </div>
+  </section>
+
+  <section>
+    <h2>Depth map of the whole patch</h2>
+    <p class="sub">Filaments coloured by the depth at which they are sharpest, over the merged image. The sweeping yellow arcs on the right are the top layer of barbules; the mesh beneath runs through teal to purple.</p>
+    <div class="depthmap frame"><img src="feather_depth.jpg" alt="Feather patch with filaments coloured by depth, yellow on top through teal to purple at the bottom"></div>
+    <div class="ramp" style="margin-top:10px;max-width:320px"></div>
+    <div class="ramp-l" style="max-width:320px;color:var(--muted);font:12px var(--font-mono);margin-top:4px"><span>top</span><span>bottom</span></div>
+  </section>
+
+  <section>
+    <h2>How this scan was made</h2>
+    <ol class="steps">
+      <li><div><h3>Found the feather's depth</h3><span class="num">fine focus sweep, 300-step increments</span><p>Sharpness against focus showed the feather spans about 3,000 focus steps, with a separate dust layer on top of the coverslip.</p></div></li>
+      <li><div><h3>Captured focus stacks</h3><span class="num">16 fields · 8–16 depths each · 221 images · 21 min</span><p>Each field got a quick sweep to find its own depth band, then full-resolution images every 250 focus steps through it, always approached from below so slack in the drive could not shift the depths.</p></div></li>
+      <li><div><h3>Merged each stack</h3><span class="num">per-pixel sharpness · slice alignment up to 70 px</span><p>Slices were aligned to each other, sharpness scored at every pixel, and each pixel taken from the depths where it was sharpest; the winning depth, interpolated between slices, became the height map.</p></div></li>
+      <li><div><h3>Stitched fields and heights</h3><span class="num">2.9 px median seam residual · fields agree on depth to 57 steps</span><p>Merged fields aligned on fine texture, then the height maps placed with the same positions and blended by focus confidence.</p></div></li>
+    </ol>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2>Worth knowing</h2>
+      <ul class="plain">
+        <li><b>Depth is in focus-drive steps.</b> <span id="zscale"></span></li>
+        <li><b>Only textured places have a depth.</b> <span>The cloud shows filaments and nodes, not surfaces; the empty space between them has no measurement.</span></li>
+        <li><b>Field edges show.</b> <span>Where neighbouring fields' sharp regions differ, the depth map has faint rectangular seams.</span></li>
+        <li><b>No colour here.</b> <span>A peacock's colour comes from nanostructure seen in reflected light. This microscope lights the sample from behind, so the barbules look pale.</span></li>
+      </ul>
+    </section>
+  </div>
+</main>
+__PAGER__
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  const M = __META__;
+  const UM_PER_STEP = 0.05;
+  const depthSteps = M.z_hi - M.z_lo;
+  const fmt = (v, d = 0) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  document.getElementById('zscale').textContent = `The feather spans ${fmt(depthSteps)} steps of the focus drive. A dust layer on the coverslip suggests roughly 0.05 µm per step (about ${fmt(depthSteps * UM_PER_STEP)} µm), assuming a standard 170 µm coverslip; this hasn't been calibrated, so treat µm depths as approximate.`;
+  document.getElementById('lgmid').textContent = `${fmt(depthSteps / 2)} steps`;
+  document.getElementById('lgbot').textContent = `${fmt(depthSteps)} steps`;
+  const fact = (k, v) => `<div class="fact"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  document.getElementById('facts').innerHTML =
+    fact('Area', `${fmt(M.mosaic_um[0] / 1000, 2)} × ${fmt(M.mosaic_um[1] / 1000, 2)} <small>mm</small>`) +
+    fact('Focus depths captured', `${M.slices} <small>in ${M.tiles} fields</small>`) +
+    fact('Feather depth', `${fmt(depthSteps)} <small>steps ≈ ${fmt(depthSteps * UM_PER_STEP)} µm</small>`) +
+    fact('Depth points', `${fmt(M.n / 1000)}k`) +
+    fact('Field agreement', `57 <small>steps median</small>`);
+
+  const cmp = document.getElementById('cmp');
+  const setCut = v => cmp.style.setProperty('--cut', v + '%');
+  document.getElementById('cut').addEventListener('input', e => setCut(e.target.value)); setCut(50);
+
+  const status = document.getElementById('status');
+  if (!window.THREE) { status.textContent = '3D view needs WebGL and could not load.'; return; }
+  const canvas = document.getElementById('gl');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  catch (e) { status.textContent = 'This browser cannot show the 3D view (WebGL is off).'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 1, 20000);
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  const home = { pos: new THREE.Vector3(0, -900, 750), target: new THREE.Vector3(0, 0, 0) };
+  function resetView() { camera.position.copy(home.pos); controls.target.copy(home.target); camera.up.set(0, 0, 1); controls.update(); }
+  resetView();
+  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(canvas); resize();
+  const V = [[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+  const viridis = t => { const x = Math.min(0.9999, Math.max(0, t)) * 4, i = Math.floor(x), f = x - i, a = V[i], b = V[i + 1];
+    return [(a[0] + (b[0] - a[0]) * f) / 255, (a[1] + (b[1] - a[1]) * f) / 255, (a[2] + (b[2] - a[2]) * f) / 255]; };
+  let geom, zNorm, colDepth, colGrey;
+  fetch('feather_points.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(b64 => {
+    const bin = atob(b64.trim()), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const buf = u8.buffer, n = new DataView(buf).getUint32(0, true);
+    const q = new Uint16Array(buf, 4, n * 3), grey = new Uint8Array(buf, 4 + n * 6, n);
+    const pos = new Float32Array(n * 3);
+    zNorm = new Float32Array(n); colDepth = new Float32Array(n * 3); colGrey = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[3 * i] = q[3 * i] / 65535 * M.x_um - M.x_um / 2;
+      pos[3 * i + 1] = -(q[3 * i + 1] / 65535 * M.y_um - M.y_um / 2);
+      zNorm[i] = q[3 * i + 2] / 65535;
+      colDepth.set(viridis(zNorm[i]), 3 * i);
+      const g = 0.35 + 0.65 * (1 - grey[i] / 255) ** 0.7;
+      colGrey[3 * i] = colGrey[3 * i + 1] = colGrey[3 * i + 2] = g;
+    }
+    geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geom.setAttribute('color', new THREE.BufferAttribute(colDepth.slice(), 3));
+    setExag(+document.getElementById('exag').value);
+    scene.add(new THREE.Points(geom, new THREE.PointsMaterial({ size: 1.6, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0.9 })));
+    status.hidden = true;
+  }).catch(() => { status.textContent = 'Could not load the 3D points file.'; });
+  function setExag(e) {
+    document.getElementById('exagv').textContent = e.toFixed(1);
+    if (!geom) return;
+    const p = geom.attributes.position.array, zr = depthSteps * UM_PER_STEP * e;
+    for (let i = 0; i < zNorm.length; i++) p[3 * i + 2] = (zNorm[i] - 0.5) * zr;
+    geom.attributes.position.needsUpdate = true;
+  }
+  document.getElementById('exag').addEventListener('input', e => setExag(+e.target.value));
+  document.getElementById('colourDepth').addEventListener('change', e => {
+    if (!geom) return;
+    geom.attributes.color.array.set(e.target.checked ? colDepth : colGrey); geom.attributes.color.needsUpdate = true;
+    document.getElementById('legend').style.visibility = e.target.checked ? '' : 'hidden';
+  });
+  document.getElementById('spin').addEventListener('change', e => { controls.autoRotate = e.target.checked; controls.autoRotateSpeed = 0.8; });
+  document.getElementById('reset').addEventListener('click', resetView);
+  (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+})();
+</script>
+__TAIL__

@@ -1,0 +1,166 @@
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Spectral:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: specimen first (a tall zoom stage with its own controls), then the record of how it was made.
+   One dark look on purpose, shared by every page in the series, like a darkened microscope room. */
+:root {
+  color-scheme: dark;
+  --bg: #0c1113; --panel: #131b1e; --raised: #1a2428; --fg: #e7ece9; --muted: #9aaba6; --line: #24322f;
+  --accent: #e0b25a; --accent-2: #6fc3b2;
+  --slide: #eef1ec;
+  --font-display: "Spectral", Georgia, "Times New Roman", serif;
+  --font-body: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); }
+a { color: var(--accent-2); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 72px; display: grid; gap: 44px; }
+.crumb { font: 13px var(--font-mono); color: var(--muted); text-decoration: none; }
+.crumb:hover { color: var(--accent-2); }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 500 12px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(32px, 5.2vw, 56px)/1.04 var(--font-display); margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font: 600 24px/1.25 var(--font-display); margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 17px; }
+
+.stage { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--slide); }
+#osd { width: 100%; height: min(78vh, 820px); min-height: 420px; background: var(--slide); }
+.tools { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+.tools button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(0,0,0,.12); background: rgba(12,17,19,.82); color: var(--fg); font: 500 20px/1 var(--font-body); cursor: pointer; display: grid; place-items: center; }
+.tools button:hover { background: rgba(12,17,19,.95); border-color: var(--accent); }
+.tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tools svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.scale { position: absolute; left: 14px; bottom: 14px; z-index: 5; background: rgba(12,17,19,.82); color: var(--fg); border-radius: 8px; padding: 6px 10px 7px; font: 500 12px var(--font-mono); display: grid; gap: 4px; pointer-events: none; }
+.scale .bar { height: 4px; background: var(--fg); border-radius: 2px; }
+.zoomread { position: absolute; right: 14px; top: 12px; z-index: 5; background: rgba(12,17,19,.82); color: var(--muted); border-radius: 8px; padding: 5px 9px; font: 12px var(--font-mono); pointer-events: none; }
+.hint { color: var(--muted); font-size: 13.5px; margin-top: 10px; }
+
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.jump button { font: 500 13.5px var(--font-body); color: var(--fg); background: var(--raised); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.jump button:hover, .jump button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.jump button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.poi-note { margin-top: 10px; color: var(--muted); font-size: 14px; min-height: 1.6em; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.fact { background: var(--panel); padding: 14px 16px; display: grid; gap: 3px; align-content: start; }
+.fact .k { font-size: 12.5px; color: var(--muted); }
+.fact .v { font: 500 21px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+.fact .v small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+
+.steps { counter-reset: s; display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; max-width: 78ch; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 12px; }
+.steps li::before { content: counter(s); font: 500 14px/28px var(--font-mono); text-align: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); }
+.steps li div { display: grid; gap: 4px; min-width: 0; }
+.steps p { color: var(--muted); }
+.steps .num { color: var(--fg); font-family: var(--font-mono); font-size: 14.5px; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 36px; }
+.cols section { min-width: 0; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 68ch; }
+ul.plain li span { color: var(--muted); }
+.verdict { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--panel); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; }
+.verdict .big { font: 600 26px/1.2 var(--font-display); }
+.chip { display: inline-block; font: 500 11.5px var(--font-mono); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+footer { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    __CRUMB__
+    <div class="eyebrow">__EYEBROW__</div>
+    <h1>__H1__</h1>
+    <p class="lede">__LEDE__</p>
+  </header>
+
+  <section aria-label="Zoomable image">
+    <div class="stage">
+      <div id="osd" role="img" aria-label="__ALT__"></div>
+      <div class="tools">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="home" aria-label="Show the whole specimen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button type="button" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 3h7M3 3v7M21 3h-7M21 3v7M3 21h7M3 21v-7M21 21h-7M21 21v-7"/></svg></button>
+      </div>
+      <div class="zoomread" id="zread"></div>
+      <div class="scale" aria-hidden="true"><span id="slab"></span><div class="bar" id="sbar"></div></div>
+    </div>
+    <p class="hint">Scroll, pinch or double-click to zoom; drag to move. At full zoom each screen pixel is one camera pixel, __UMPX__ µm across.</p>
+    <div class="jump" id="jump" aria-label="Jump to a feature"></div>
+    <p class="poi-note" id="poinote" aria-live="polite"></p>
+  </section>
+
+  <div class="facts">__FACTS__</div>
+
+  __EXTRA__
+
+  <section>
+    <h2>How this scan was made</h2>
+    <ol class="steps">__HOW__</ol>
+  </section>
+
+  <div class="cols">__NOTES__</div>
+
+  <footer>__FOOTER__</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>
+(function () {
+  const C = __CONFIG__;
+  const W = C.width, H = C.height;
+  const el = document.getElementById('osd');
+  if (!window.OpenSeadragon) { el.innerHTML = '<p style="padding:24px;color:#333">The zoom viewer could not load. Try reloading the page.</p>'; return; }
+  const viewer = OpenSeadragon({
+    element: el,
+    tileSources: { Image: { xmlns: 'http://schemas.microsoft.com/deepzoom/2008', Url: C.tiles, Format: 'jpg', Overlap: '1', TileSize: String(C.tileSize), Size: { Width: String(W), Height: String(H) } } },
+    showNavigationControl: false,
+    showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT', navigatorSizeRatio: 0.16, navigatorAutoFade: false,
+    navigatorBackground: '#eef1ec', navigatorBorderColor: '#0c1113', navigatorDisplayRegionColor: '#c9862b',
+    maxZoomPixelRatio: 2, minZoomImageRatio: 0.6, visibilityRatio: 0.4, animationTime: 0.9, springStiffness: 7,
+    gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
+    immediateRender: false, imageLoaderLimit: 4
+  });
+  document.getElementById('zin').onclick = () => viewer.viewport.zoomBy(1.8);
+  document.getElementById('zout').onclick = () => viewer.viewport.zoomBy(1 / 1.8);
+  document.getElementById('home').onclick = () => { viewer.viewport.goHome(); clearPoi(); };
+  document.getElementById('full').onclick = () => viewer.setFullScreen(!viewer.isFullPage());
+
+  // live scale bar: imageZoom = screen px per image px
+  const slab = document.getElementById('slab'), sbar = document.getElementById('sbar'), zread = document.getElementById('zread');
+  function updateScale() {
+    const iz = viewer.viewport.viewportToImageZoom(viewer.viewport.getZoom(true));
+    if (!iz) return;
+    const umPerScreenPx = C.umPerPx / iz;
+    const target = 120 * umPerScreenPx;
+    const p = Math.pow(10, Math.floor(Math.log10(target)));
+    const nice = [1, 2, 5, 10].map(m => m * p).reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a);
+    sbar.style.width = (nice / umPerScreenPx).toFixed(0) + 'px';
+    slab.textContent = nice >= 1000 ? (nice / 1000) + ' mm' : nice + ' µm';
+    const pct = iz * 100;
+    zread.textContent = pct >= 99.5 ? 'full resolution' + (pct > 101 ? ' ×' + (iz).toFixed(1) : '') : Math.round(pct) + '% of full resolution';
+  }
+  viewer.addHandler('animation', updateScale);
+  viewer.addHandler('open', updateScale);
+  viewer.addHandler('resize', updateScale);
+
+  // feature shortcuts
+  const jump = document.getElementById('jump'), note = document.getElementById('poinote');
+  function clearPoi() { jump.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); note.textContent = ''; }
+  C.pois.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = p.label; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      const w = p.w, h = p.w * 0.62;
+      viewer.viewport.fitBounds(new OpenSeadragon.Rect((p.x - w / 2) / W, (p.y - h / 2) / W, w / W, h / W));
+      clearPoi(); b.setAttribute('aria-pressed', 'true'); note.textContent = p.note;
+      document.querySelector('.stage').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    jump.append(b);
+  });
+})();
+</script>
